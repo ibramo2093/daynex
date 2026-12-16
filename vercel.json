@@ -1,9 +1,18 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm --filter @daynex/contracts build && pnpm --filter @daynex/ui build && pnpm --filter @daynex/web build",
+  "buildCommand": "pnpm db:generate && pnpm --filter @daynex/contracts build && pnpm --filter @daynex/ui build && pnpm --filter @daynex/api build && pnpm --filter @daynex/web build",
   "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "apps/api/dist/**,apps/api/node_modules/**,node_modules/.pnpm/**"
+    }
+  },
   "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

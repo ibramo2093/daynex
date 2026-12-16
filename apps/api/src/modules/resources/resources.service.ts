@@ -155,7 +155,9 @@ export class ResourcesService {
       throw new BadRequestException('File signature is not a valid PDF document');
     }
 
-    const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? './uploads');
+    const uploadDir = path.resolve(
+      process.env.UPLOAD_DIR ?? (process.env.VERCEL ? '/tmp/daynex-uploads' : './uploads'),
+    );
     await fs.mkdir(uploadDir, { recursive: true });
     const safeFilename = `${randomUUID()}.pdf`;
     const fullPath = path.join(uploadDir, safeFilename);
