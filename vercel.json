@@ -5,7 +5,7 @@
   "outputDirectory": "apps/web/dist",
   "functions": {
     "api/index.js": {
-      "includeFiles": "apps/api/dist/**,apps/api/node_modules/**,node_modules/.pnpm/**"
+      "includeFiles": "apps/api/dist/**"
     }
   },
   "rewrites": [
