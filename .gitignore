@@ -8,6 +8,8 @@ build/
 coverage/
 .turbo/
 .vite/
+.vercel/
 apps/api/uploads/
 playwright-report/
 test-results/
+.vercel
