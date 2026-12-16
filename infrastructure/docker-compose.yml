@@ -1,0 +1,37 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: daynex-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: daynex
+      POSTGRES_PASSWORD: daynex_local_dev
+      POSTGRES_DB: daynex
+    ports:
+      - "5432:5432"
+    volumes:
+      - daynex_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U daynex -d daynex"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: daynex-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - daynex_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  daynex_pg_data:
+  daynex_redis_data:

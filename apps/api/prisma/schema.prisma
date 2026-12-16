@@ -1,0 +1,546 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceType {
+  PROGRAMMING
+  INSTITUTE
+}
+
+enum LearningPathStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  DEFERRED
+}
+
+enum TopicStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  DEFERRED
+}
+
+enum ResourceType {
+  PDF
+  VIDEO
+  LINK
+  NOTE
+}
+
+enum PdfExtractionStatus {
+  QUEUED
+  EXTRACTING
+  EXTRACTED
+  OCR_REQUIRED
+  FAILED
+}
+
+enum StudyTaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  SKIPPED
+  MISSED
+}
+
+enum StudySessionOutcome {
+  COMPLETED
+  PAUSED
+  INTERRUPTED
+  SKIPPED
+}
+
+enum DailyPlanStatus {
+  DRAFT
+  PROPOSED
+  CONFIRMED
+  REJECTED
+}
+
+enum QuizStatus {
+  QUEUED
+  GENERATING
+  VALIDATING
+  READY
+  REJECTED
+  FAILED
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  SHORT_ANSWER
+  SCENARIO
+}
+
+enum DriveConnectionStatus {
+  CONNECTED
+  EXPIRED
+  REVOKED
+  DISCONNECTED
+}
+
+enum DriveSyncStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  PARTIAL
+  FAILED
+}
+
+enum ProposalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum CourseRecommendationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SAVED
+  DISMISSED
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  name         String
+  passwordHash String?
+  authProvider String    @default("local")
+  timezone     String    @default("UTC")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  preferences            UserPreference?
+  workspaces             Workspace[]
+  studyTasks             StudyTask[]
+  dailyPlans             DailyPlan[]
+  quizAttempts           QuizAttempt[]
+  driveConnections       DriveConnection[]
+  organizationProposals  OrganizationProposal[]
+  courseRecommendations  CourseRecommendation[]
+  approvals              Approval[]
+  auditEvents            AuditEvent[]
+  notifications          Notification[]
+}
+
+model UserPreference {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @db.Uuid
+  dailyStudyMinutes Int     @default(180)
+  preferredWindows Json     @default("[]")
+  trackBalance     Json     @default("{\"programmingPercent\":50,\"institutePercent\":50}")
+  reminderSettings Json     @default("{\"inApp\":true,\"missedSessionAlerts\":true}")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Workspace {
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @db.Uuid
+  type        WorkspaceType
+  name        String
+  description String?
+  metadata    Json          @default("{}")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  deletedAt   DateTime?
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  learningPaths LearningPath[]
+  resources     Resource[]
+
+  @@index([userId])
+  @@index([userId, type])
+}
+
+model LearningPath {
+  id          String             @id @default(uuid()) @db.Uuid
+  workspaceId String             @db.Uuid
+  title       String
+  description String?
+  status      LearningPathStatus @default(PLANNED)
+  targetDate  DateTime?
+  priority    Int                @default(3)
+  metadata    Json               @default("{}")
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  deletedAt   DateTime?
+
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  stages    PathStage[]
+
+  @@index([workspaceId])
+  @@index([status])
+}
+
+model PathStage {
+  id                   String   @id @default(uuid()) @db.Uuid
+  pathId               String   @db.Uuid
+  title                String
+  orderIndex           Int
+  prerequisiteStageIds String[] @default([]) @db.Uuid
+  milestoneLabel       String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  path   LearningPath @relation(fields: [pathId], references: [id], onDelete: Cascade)
+  topics Topic[]
+
+  @@index([pathId])
+}
+
+model Topic {
+  id               String      @id @default(uuid()) @db.Uuid
+  stageId          String      @db.Uuid
+  title            String
+  description      String?
+  status           TopicStatus @default(PLANNED)
+  estimatedMinutes Int         @default(45)
+  priority         Int         @default(3)
+  dueAt            DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  stage          PathStage       @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  resourceTopics ResourceTopic[]
+  studyTasks     StudyTask[]
+  quizzes        Quiz[]
+
+  @@index([stageId])
+  @@index([status])
+  @@index([dueAt])
+}
+
+model Resource {
+  id               String               @id @default(uuid()) @db.Uuid
+  workspaceId      String               @db.Uuid
+  type             ResourceType
+  title            String
+  canonicalUrl     String?
+  driveFileId      String?
+  storagePath      String?
+  mimeType         String?
+  fileSizeBytes    Int?
+  pageCount        Int?
+  extractedText    String?
+  extractionStatus PdfExtractionStatus?
+  extractionNote   String?
+  metadata         Json                 @default("{}")
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  deletedAt        DateTime?
+
+  workspace      Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  resourceTopics ResourceTopic[]
+  studyTasks     StudyTask[]
+  quizzes        Quiz[]
+
+  @@index([workspaceId])
+  @@index([type])
+  @@index([driveFileId])
+}
+
+model ResourceTopic {
+  resourceId    String   @db.Uuid
+  topicId       String   @db.Uuid
+  relevance     Float    @default(1.0)
+  userConfirmed Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  resource Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  topic    Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([resourceId, topicId])
+  @@index([topicId])
+}
+
+model StudyTask {
+  id               String          @id @default(uuid()) @db.Uuid
+  userId           String          @db.Uuid
+  topicId          String?         @db.Uuid
+  resourceId       String?         @db.Uuid
+  title            String
+  startPage        Int?
+  endPage          Int?
+  pagesCompleted   Int             @default(0)
+  dueAt            DateTime?
+  estimatedMinutes Int             @default(45)
+  priority         Int             @default(3)
+  isRevision       Boolean         @default(false)
+  status           StudyTaskStatus @default(PENDING)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic     Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  resource  Resource?      @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  sessions  StudySession[]
+  planItems DailyPlanItem[]
+
+  @@index([userId])
+  @@index([topicId])
+  @@index([resourceId])
+  @@index([status])
+  @@index([dueAt])
+}
+
+model StudySession {
+  id              String               @id @default(uuid()) @db.Uuid
+  taskId          String               @db.Uuid
+  startedAt       DateTime             @default(now())
+  endedAt         DateTime?
+  durationSeconds Int                  @default(0)
+  notes           String?
+  outcome         StudySessionOutcome?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  task StudyTask @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@index([startedAt])
+}
+
+model DailyPlan {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @db.Uuid
+  planDate    DateTime        @db.Date
+  status      DailyPlanStatus @default(PROPOSED)
+  warnings    Json            @default("[]")
+  unscheduled Json            @default("[]")
+  confirmedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items DailyPlanItem[]
+
+  @@index([userId, planDate])
+  @@index([status])
+}
+
+model DailyPlanItem {
+  id               String        @id @default(uuid()) @db.Uuid
+  planId           String        @db.Uuid
+  taskId           String?       @db.Uuid
+  title            String
+  workspaceType    WorkspaceType
+  scheduledStart   DateTime
+  scheduledEnd     DateTime
+  estimatedMinutes Int
+  reason           String?
+  isBreak          Boolean       @default(false)
+  orderIndex       Int
+
+  plan DailyPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  task StudyTask? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([planId])
+  @@index([taskId])
+}
+
+model Quiz {
+  id                String     @id @default(uuid()) @db.Uuid
+  topicId           String?    @db.Uuid
+  resourceId        String?    @db.Uuid
+  title             String
+  sourceRange       String?
+  difficulty        String     @default("medium")
+  status            QuizStatus @default(READY)
+  generationVersion String     @default("1.0")
+  modelProvider     String?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  topic     Topic?        @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  resource  Resource?     @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  questions Question[]
+  attempts  QuizAttempt[]
+
+  @@index([topicId])
+  @@index([resourceId])
+  @@index([status])
+}
+
+model Question {
+  id             String       @id @default(uuid()) @db.Uuid
+  quizId         String       @db.Uuid
+  type           QuestionType
+  prompt         String
+  optionsJson    Json         @default("[]")
+  answerJson     Json
+  explanation    String
+  sourceEvidence Json
+  orderIndex     Int          @default(0)
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+}
+
+model QuizAttempt {
+  id           String    @id @default(uuid()) @db.Uuid
+  quizId       String    @db.Uuid
+  userId       String    @db.Uuid
+  answersJson  Json      @default("{}")
+  feedbackJson Json      @default("{}")
+  weakTopics   Json      @default("[]")
+  score        Float     @default(0)
+  startedAt    DateTime  @default(now())
+  submittedAt  DateTime?
+
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+  @@index([userId])
+}
+
+model DriveConnection {
+  id                    String                @id @default(uuid()) @db.Uuid
+  userId                String                @db.Uuid
+  provider              String                @default("google-drive")
+  encryptedRefreshToken String?
+  scopes                String[]              @default([])
+  status                DriveConnectionStatus @default(DISCONNECTED)
+  lastSyncStatus        DriveSyncStatus?
+  lastSyncAt            DateTime?
+  lastSyncError         String?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files DriveFileIndex[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model DriveFileIndex {
+  id             String   @id @default(uuid()) @db.Uuid
+  connectionId   String   @db.Uuid
+  fileId         String
+  mimeType       String
+  name           String
+  webViewLink    String?
+  parentFolderId String?
+  modifiedTime   DateTime?
+  pageCount      Int?
+  checksum       String?
+  isDuplicate    Boolean  @default(false)
+  suggestedTrack String?
+  suggestedTopic String?
+  indexedAt      DateTime @default(now())
+
+  connection DriveConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, fileId])
+  @@index([connectionId])
+  @@index([checksum])
+}
+
+model OrganizationProposal {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @db.Uuid
+  fileId         String
+  currentName    String
+  proposedName   String
+  proposedFolder String
+  rationale      String
+  rollbackMeta   Json           @default("{}")
+  status         ProposalStatus @default(PENDING)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
+model CourseRecommendation {
+  id           String                     @id @default(uuid()) @db.Uuid
+  userId       String                     @db.Uuid
+  provider     String
+  externalId   String
+  title        String
+  url          String
+  level        String?
+  prerequisites String?
+  estimatedWorkload String?
+  relevance    String
+  isVerified   Boolean                    @default(false)
+  metadataJson Json                       @default("{}")
+  status       CourseRecommendationStatus @default(PENDING)
+  createdAt    DateTime                   @default(now())
+  updatedAt    DateTime                   @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, provider, externalId])
+  @@index([userId])
+  @@index([status])
+}
+
+model Approval {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  actionType String
+  targetId   String           @db.Uuid
+  decision   ApprovalDecision
+  note       String?
+  decidedAt  DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([actionType, targetId])
+}
+
+model AuditEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @db.Uuid
+  actor        String
+  action       String
+  targetType   String
+  targetId     String?
+  metadataJson Json     @default("{}")
+  createdAt    DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  title     String
+  message   String
+  category  String    @default("SYSTEM")
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([readAt])
+}

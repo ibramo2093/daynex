@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+coverage/
+.turbo/
+.vite/
+apps/api/uploads/
+playwright-report/
+test-results/

@@ -1,0 +1,28 @@
+{
+  "name": "daynex",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:api": "pnpm --filter @daynex/api dev",
+    "dev:web": "pnpm --filter @daynex/web dev",
+    "dev:worker": "pnpm --filter @daynex/worker dev",
+    "build": "pnpm --filter @daynex/contracts build && pnpm --filter @daynex/ui build && pnpm --filter @daynex/api build && pnpm --filter @daynex/worker build && pnpm --filter @daynex/web build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "db:generate": "pnpm --filter @daynex/api db:generate",
+    "db:migrate": "pnpm --filter @daynex/api db:migrate",
+    "db:deploy": "pnpm --filter @daynex/api db:deploy",
+    "infra:up": "docker compose -f infrastructure/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infrastructure/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  }
+}

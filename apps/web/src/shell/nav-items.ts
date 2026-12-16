@@ -1,0 +1,156 @@
+import {
+  Activity,
+  Bell,
+  BookOpen,
+  CalendarClock,
+  Compass,
+  FileText,
+  FlaskConical,
+  FolderGit2,
+  GraduationCap,
+  HardDrive,
+  HelpCircle,
+  LayoutDashboard,
+  Settings,
+  Video,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+
+export interface NavItem {
+  id: string;
+  label: string;
+  shortLabel: string;
+  path: string;
+  icon: LucideIcon;
+  section: 'core' | 'resources' | 'intelligence' | 'system';
+  description: string;
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  {
+    id: 'command-center',
+    label: 'Command Center',
+    shortLabel: 'Command',
+    path: '/',
+    icon: LayoutDashboard,
+    section: 'core',
+    description: "Today's plan, overdue items, next session, and pending approvals.",
+  },
+  {
+    id: 'programming',
+    label: 'Programming Workspace',
+    shortLabel: 'Programming',
+    path: '/programming',
+    icon: FolderGit2,
+    section: 'core',
+    description: 'Tracks, specializations, courses, prerequisites, and projects.',
+  },
+  {
+    id: 'institute',
+    label: 'Institute Workspace',
+    shortLabel: 'Institute',
+    path: '/institute',
+    icon: GraduationCap,
+    section: 'core',
+    description: 'Subjects, lectures, course files, exam dates, and revision plan.',
+  },
+  {
+    id: 'planner',
+    label: 'Daily Planner',
+    shortLabel: 'Planner',
+    path: '/planner',
+    icon: CalendarClock,
+    section: 'core',
+    description: 'Constraint-aware daily schedule, workload balance, and rescheduling.',
+  },
+  {
+    id: 'paths',
+    label: 'Learning Paths',
+    shortLabel: 'Paths',
+    path: '/paths',
+    icon: BookOpen,
+    section: 'core',
+    description: 'Stages, topics, milestones, and dependency ordering.',
+  },
+  {
+    id: 'drive',
+    label: 'Google Drive Manager',
+    shortLabel: 'Drive',
+    path: '/drive',
+    icon: HardDrive,
+    section: 'resources',
+    description: 'Authorized file indexing, duplicates, and organization proposals.',
+  },
+  {
+    id: 'pdf-study',
+    label: 'PDF Study Manager',
+    shortLabel: 'PDFs',
+    path: '/pdf-study',
+    icon: FileText,
+    section: 'resources',
+    description: 'Page-range study tasks, text extraction, and reading progress.',
+  },
+  {
+    id: 'videos',
+    label: 'Video Resource Manager',
+    shortLabel: 'Videos',
+    path: '/videos',
+    icon: Video,
+    section: 'resources',
+    description: 'Canonical video links, timestamp notes, and completion state.',
+  },
+  {
+    id: 'ai-lab',
+    label: 'AI Study Lab',
+    shortLabel: 'AI Lab',
+    path: '/ai-lab',
+    icon: FlaskConical,
+    section: 'intelligence',
+    description: 'Source-grounded study assistance, weak-topic detection, and revision.',
+  },
+  {
+    id: 'quizzes',
+    label: 'Quiz Generator',
+    shortLabel: 'Quizzes',
+    path: '/quizzes',
+    icon: HelpCircle,
+    section: 'intelligence',
+    description: 'MCQ, True/False, Short Answer, and Scenario assessments.',
+  },
+  {
+    id: 'discovery',
+    label: 'Course Discovery',
+    shortLabel: 'Discovery',
+    path: '/discovery',
+    icon: Compass,
+    section: 'intelligence',
+    description: 'Verified course recommendations with explicit approval queue.',
+  },
+  {
+    id: 'analytics',
+    label: 'Progress Analytics',
+    shortLabel: 'Analytics',
+    path: '/analytics',
+    icon: Activity,
+    section: 'system',
+    description: 'Study hours, completion rates, streaks, and path progress.',
+  },
+  {
+    id: 'notifications',
+    label: 'Notifications',
+    shortLabel: 'Alerts',
+    path: '/notifications',
+    icon: Bell,
+    section: 'system',
+    description: 'Reminders, missed-session alerts, and approval notifications.',
+  },
+  {
+    id: 'settings',
+    label: 'Settings & Integrations',
+    shortLabel: 'Settings',
+    path: '/settings',
+    icon: Settings,
+    section: 'system',
+    description: 'Study windows, track balance, OAuth connections, and security.',
+  },
+];
