@@ -13,6 +13,7 @@
     "dev:web": "pnpm --filter @daynex/web dev",
     "dev:worker": "pnpm --filter @daynex/worker dev",
     "build": "pnpm --filter @daynex/contracts build && pnpm --filter @daynex/ui build && pnpm --filter @daynex/api build && pnpm --filter @daynex/worker build && pnpm --filter @daynex/web build",
+    "vercel:build": "pnpm db:generate && pnpm --filter @daynex/contracts build && pnpm --filter @daynex/ui build && pnpm --filter @daynex/api build && pnpm exec esbuild apps/api/dist/src/serverless.js --bundle --platform=node --format=cjs --outfile=api/bundle.cjs --external:argon2 --external:@prisma/client --external:@nestjs/microservices --external:@nestjs/websockets --external:class-transformer/storage && pnpm --filter @daynex/web build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",

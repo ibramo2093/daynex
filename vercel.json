@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "pnpm install",
-  "buildCommand": "pnpm db:generate && pnpm --filter @daynex/contracts build && pnpm --filter @daynex/ui build && pnpm --filter @daynex/api build && pnpm exec esbuild apps/api/dist/src/serverless.js --bundle --platform=node --format=cjs --outfile=api/bundle.cjs --external:argon2 --external:@prisma/client --external:@nestjs/microservices --external:@nestjs/websockets --external:class-transformer/storage && pnpm --filter @daynex/web build",
+  "buildCommand": "pnpm vercel:build",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
     {
