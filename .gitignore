@@ -9,6 +9,7 @@ coverage/
 .turbo/
 .vite/
 .vercel/
+api/bundle.cjs
 apps/api/uploads/
 playwright-report/
 test-results/
